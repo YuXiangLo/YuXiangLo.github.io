@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.cache/
+*.log
+avatar-src/source.glb
+audio-src/*.wav
