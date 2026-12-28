@@ -10,30 +10,28 @@ export interface Entry {
 
 export const person = {
   name: 'Yu Xiang Luo',
-  tagline: 'Software engineer, machine learning researcher, game lover',
-  intro: 'I study Computer Science at National Taiwan University, build trading infrastructure at UC Capital, and will join NVIDIA as a System Software Engineer.',
+  tagline: 'Vibe Coder, Linux Ricer',
+  intro: 'I study Computer Science at National Taiwan University. I love building cool stuff, like this wonderful island. Enjoy it!',
   email: 'linus13514@gmail.com',
   links: [
     { label: 'GitHub', href: 'https://github.com/YuXiangLo' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/yu-xiang-luo-116793269/' },
-    { label: 'Instagram', href: 'https://www.instagram.com/yuxianglo/' },
   ] as Link[],
   funFacts: [
     'My room is usually a mess, but I consider myself a neat freak.',
-    'I want a life of high efficiency, yet I am lazy.',
-    'TaoBao is a very good place to lose money. I have checked many times.',
+    'I wish to live a life of high efficiency, yet I am lazy.',
   ],
 };
 
 export const education: Entry[] = [
   {
-    id: 'cmlab', org: 'National Taiwan University', role: 'M.S. in Computer Science', dates: 'Sep 2025 – Jun 2027', place: 'Taipei, Taiwan',
+    id: 'cmlab', org: 'National Taiwan University', role: 'M.S. in Computer Science', dates: 'Sep 2025 – Present', place: 'Taipei, Taiwan',
     intro: 'Communication & Multimedia Lab (CMLAB), Group AIMM.',
-    highlights: ['Specializing in computer vision and efficient multimodal LLM inference.', 'GPA 4.22 / 4.3'],
+    highlights: ['Specializing in computer vision and efficient multimodal LLM inference.', 'GPA 4.23 / 4.3'],
   },
   {
     id: 'campus', org: 'National Taiwan University', role: 'B.S. in Computer Science', dates: 'Sep 2021 – Jun 2025', place: 'Taipei, Taiwan',
-    intro: 'Where it all started: algorithms, operating systems, machine learning, and a game design course that got out of hand.',
+    intro: 'Where it all started: data structures, algorithms, operating systems, machine learning, and a game design course that got out of hand.',
     highlights: ['GPA 3.72 / 4.3'],
   },
 ];
@@ -46,7 +44,7 @@ export const jobs: Entry[] = [
   },
   {
     id: 'uccapital', org: 'UC Capital', role: 'Software Engineer', dates: 'Present', now: true,
-    intro: 'I build trading infrastructure, close to what a quant developer does.',
+    intro: 'I develop features for a factor analysis system, refactor the logging app, and design a log analysis tool.',
     highlights: [],
   },
   {
@@ -143,7 +141,7 @@ export const skills: [string, string][] = [
 const contact: Entry = {
   id: 'contact', org: 'Hi, I am Yu Xiang!', role: person.tagline, dates: 'You have mail',
   intro: person.intro, highlights: person.funFacts,
-  links: [{ label: 'Send me an email', href: `mailto:${person.email}` }, ...person.links],
+  links: [{ label: 'Email me', href: `mailto:${person.email}` }, ...person.links],
 };
 
 const goose: Entry = {
