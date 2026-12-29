@@ -126,19 +126,54 @@ function spring(root: G) {
   const steam = part(group(0, 0.4, 0, 0, g), 'steam'); for (const [x, z, r] of [[-1.7, -0.9, 0.22], [1.6, -0.8, 0.26], [1.5, 1, 0.18]]) ball(r, glow('#ffffff', 0.3), x, 0.6 + r, z, steam);
 }
 
-function tower(place: Place, w: number, d: number, floors: number, body: string, trim: string, label: string, bg: string, root: G) {
-  const g = at(place, GRASS_Y, root), fh = 1.22, h = floors * fh + 1.62;
-  slabBox(w + 0.7, 0.3, d + 0.7, '#efe6da', 0, 0, 0, g); slabBox(w, h, d, body, 0, 0.2, 0, g, 0.22); slabBox(w + 0.25, 0.3, d + 0.25, trim, 0, 1.5, 0, g); slabBox(w + 0.25, 0.34, d + 0.25, trim, 0, h + 0.05, 0, g);
-  const n = 4, ww = (w - 0.7) / n, m = 3, dw = (d - 0.6) / m;
-  for (let f = 0; f < floors; f++) {
-    for (let i = 0; i < n; i++) slabBox(ww - 0.18, 0.8, 0.1, lit(), -w / 2 + 0.35 + ww * (i + 0.5), 2 + f * fh, d / 2, g);
-    for (const s of [-1, 1]) for (let i = 0; i < m; i++) slabBox(0.1, 0.8, dw - 0.18, lit(), (s * w) / 2, 2 + f * fh, -d / 2 + 0.3 + dw * (i + 0.5), g);
+type V3 = [number, number, number];
+const NIGHT = ['#1c2c52', '#25396a', '#2f4d84', '#4574a6', '#86bad8'], EMBER = '#e5532f', COPPER = '#f28a52', FRAME = '#141d3a';
+/** A repeatable random number for a pane, so the windows do not change how other buildings look. */
+const speck = (a: number, b: number, c: number) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5; return v - Math.floor(v); };
+const mix = (a: V3, b: V3, t: number): V3 => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as V3;
+function sheet(points: V3[], m: string | THREE.Material, g: G) { const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(points.flat(), 3)); e.computeVertexNormals(); return mesh(e, m, 0, 0, 0, g); }
+/** One wall of dark glass between four corners (from the left bottom, anticlockwise). It gets lighter upwards, with a streak of sky across it. */
+function curtain([a, b, c, d]: V3[], rows: number, id: number, g: G) {
+  const [A, B, C, D] = [a, b, c, d].map((p) => new THREE.Vector3(...p)), out = B.clone().sub(A).cross(D.clone().sub(A)).normalize();
+  sheet([a, b, c, a, c, d], FRAME, g);
+  if (out.z < -0.1) return; // the camera never sees the back
+  const w = Math.max(A.distanceTo(B), D.distanceTo(C)), cols = Math.max(1, Math.round(w / 0.78)), gx = 0.045 / (w / cols), gy = 0.045 / (A.distanceTo(D) / rows), lots = new Map<THREE.Material, V3[]>();
+  const spot = (u: number, v: number): V3 => { const p = mix(mix(a, b, u), mix(d, c, u), v); return [p[0] + out.x * 0.04, p[1] + out.y * 0.04, p[2] + out.z * 0.04]; };
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const u = (i + 0.5) / cols, v = (j + 0.5) / rows, r = speck(i, j, id), sky = Math.abs(((u * 0.55 + 1.5 - v + id * 0.37) % 1) - 0.5) < 0.11 ? 1.7 : 0;
+    const m = speck(j, i, id + 9) < 0.13 ? glow('#ffc56e', 0.5) : paint(NIGHT[Math.min(4, Math.floor(v * 1.5 + r * 1.4 + sky))]);
+    const [p, q, s, t] = [spot((i + gx) / cols, (j + gy) / rows), spot((i + 1 - gx) / cols, (j + gy) / rows), spot((i + 1 - gx) / cols, (j + 1 - gy) / rows), spot((i + gx) / cols, (j + 1 - gy) / rows)];
+    if (!lots.has(m)) lots.set(m, []); lots.get(m)!.push(p, q, s, p, s, t);
   }
-  slabBox(1.5, 1.15, 0.12, '#bff0f5', 0, 0.25, d / 2, g); slabBox(2.2, 0.16, 0.9, trim, 0, 1.42, d / 2 + 0.4, g);
-  const s = sign(label, 0.86, bg, 0, h + 0.6, d / 2 - 0.15, g); for (const q of [-0.36, 0.36]) slabBox(0.18, 0.5, 0.18, '#6d6787', q * (s.userData.w as number), h + 0.3, d / 2 - 0.15, g);
-  return { g, h };
+  lots.forEach((l, m) => { sheet(l, m, g); });
 }
+/** Glass walls between two outlines with the same number of corners, and a flat lid. */
+function shaft(low: V3[], high: V3[], rows: number, id: number, g: G) {
+  low.forEach((p, i) => { const k = (i + 1) % low.length; curtain([p, low[k], high[k], high[i]], rows, id + i, g); });
+  sheet(high.slice(2).flatMap((p, i) => [high[0], high[i + 1], p]), FRAME, g);
+}
+const square = (w: number, d: number, y: number, x = 0, z = 0): V3[] => [[x - w / 2, y, z + d / 2], [x + w / 2, y, z + d / 2], [x + w / 2, y, z - d / 2], [x - w / 2, y, z - d / 2]];
 const candle = (x: number, y: number, z: number, h: number, up: boolean, g: G, w = 0.42) => { const c = up ? '#ff5f52' : '#3fbf7a'; rod([x, y, z], [x, y + h + 0.9, z], 0.05, '#fff6e6', g); slabBox(w, h, w, glow(c, 0.25), x, y + 0.45, z, g); };
+
+/** The way in: a lit lobby and a canopy. */
+function lobby(g: G) {
+  slabBox(5, 0.3, 4.3, '#efe6da', 0, 0, 0, g); slabBox(4.5, 1.5, 3.8, '#1a2440', 0, 0.2, 0, g, 0.12);
+  for (const x of [-1.62, 1.62]) slabBox(0.95, 0.78, 0.1, glow('#ffc56e', 0.5), x, 0.42, 1.9, g);
+  for (const x of [-0.42, 0.42]) slabBox(0.76, 0.98, 0.1, glow('#ffe2a8', 0.45), x, 0.3, 1.9, g);
+  slabBox(2.1, 0.16, 0.7, EMBER, 0, 1.36, 2.1, g); slabBox(4.65, 0.16, 3.95, COPPER, 0, 1.66, 0, g);
+}
+
+/** Yuanta: four dark glass towers that rise like a candlestick chart. */
+function yuanta(root: G) {
+  const g = at(PLACES.yuanta, GRASS_Y, root); lobby(g);
+  slabBox(3.6, 3.4, 1.6, FRAME, 0, 1.8, 0, g);
+  [[3.3, 0.45], [5, 0], [4.1, 0.3], [6.5, -0.15]].forEach(([h, z], i) => {
+    const x = -1.62 + i * 1.08, y = 1.8 + h, up = i !== 2;
+    shaft(square(0.98, 2.6, 1.8, x, z), square(0.98, 2.6, y, x, z), Math.round(h / 0.7), i * 7 + 6, g);
+    slabBox(1.06, 0.5, 2.68, glow(up ? '#f2503f' : '#35b571', 0.2), x, y, z, g, 0.1); slabBox(0.72, 0.06, 2.3, '#25396a', x, y + 0.48, z, g); cyl(0.07, 0.07, 1.1, '#fff6e6', x, y + 0.5, z, g, 8);
+  });
+  sign('YUANTA', 0.86, '#dd5a3e', 0, 1.8, 1.95, g);
+}
 
 /** UC Capital, shaped like Taipei 101: a tapering base, eight flared sections, and a spire. */
 function taipei101(root: G) {
@@ -168,8 +203,7 @@ function taipei101(root: G) {
 }
 
 function harbor(root: G) {
-  const y = tower(PLACES.yuanta, 4.3, 3.6, 4, '#fff0d6', '#f28a52', 'YUANTA', '#dd5a3e', root);
-  [0.5, 0.9, 0.6, 1.2].forEach((h, i) => candle(-1.3 + i * 0.85, y.h + 0.35, -1.1, h, i !== 2, y.g, 0.36));
+  yuanta(root);
   taipei101(root);
   // Candlesticks along the pier, going up on average.
   for (let i = 0; i < 6; i++) { const z = PIER.z1 - 1.2 - i * 2.2; candle(PIER.x0 + 0.1, GRASS_Y, z, 0.5 + i * 0.22 + (i % 2) * 0.3, i % 3 !== 1, root); candle(PIER.x1 - 0.1, GRASS_Y, z, 0.6 + i * 0.2 + ((i + 1) % 2) * 0.3, i % 3 !== 2, root); }

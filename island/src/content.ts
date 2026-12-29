@@ -39,13 +39,17 @@ export const education: Entry[] = [
 export const jobs: Entry[] = [
   {
     id: 'nvidia', org: 'NVIDIA', role: 'Incoming System Software Engineer', dates: 'Next mission', next: true,
-    intro: 'My next adventure, and one I am very proud of. More details to come.',
+    intro: 'My next adventure!!! More details to come.',
     highlights: [],
   },
   {
-    id: 'uccapital', org: 'UC Capital', role: 'Software Engineer', dates: 'Present', now: true,
-    intro: 'I develop features for a factor analysis system, refactor the logging app, and design a log analysis tool.',
-    highlights: [],
+    id: 'uccapital', org: 'UC Capital', role: 'Software Engineer', dates: 'Oct 2026 – Present', now: true,
+    highlights: [
+      'Added ridge, quantile regression, PCA and ICIR operators to a factor analysis system.',
+      'Improved its backtest reports with new statistics and configurable parameters.',
+      'Rebuilt a log collector and searchable reader, raising peak I/O from 10 to 200 MB/s.',
+      'Currently building a tool to improve diagnostics during trading hours.',
+    ],
   },
   {
     id: 'synology', org: 'Synology Inc.', role: 'Product Developer Intern', dates: 'Jul 2026 – Aug 2026', place: 'New Taipei, Taiwan',
