@@ -149,7 +149,7 @@ function Moving({ m }: { m: Models }) {
     s.bell = Math.max(0, s.bell - dt); p.bell.rotation.x = Math.sin(s.bell * 7) * 0.16 * s.bell;
     s.drives = Math.max(0, s.drives - dt); for (let i = 0; i < 4; i++) { const e = 5.5 - s.drives, on = s.drives > 0 ? THREE.MathUtils.smoothstep(e - i * 0.16, 0, 0.5) * THREE.MathUtils.smoothstep(s.drives - (3 - i) * 0.12, 0, 0.7) : 0; p[`drive${i}`].position.z = 1.1 + on * 1.9; }
     s.bull = Math.max(0, s.bull - dt); const b = 1.3 - s.bull; p.bull.rotation.z = s.bull ? (b < 0.55 ? -b * 0.5 : Math.sin(Math.min(1, (b - 0.55) / 0.7) * Math.PI) * 0.55) : 0; p.bull.position.x = s.bull && b < 0.5 ? Math.sin(t * 60) * 0.04 : 0;
-    p.dome.rotation.y = Math.sin(t * 0.16) * 0.7; p.labcam.rotation.y = Math.atan2(live.player.x - (PLACES.cmlab.x - 1.2), live.player.z - PLACES.cmlab.z) * 0.75;
+    p.dome.rotation.y = Math.sin(t * 0.16) * 0.7; turnTo(p.labcam, Math.atan2(live.player.x - (PLACES.cmlab.x - 1.2), live.player.z - (PLACES.cmlab.z + 0.2)) - PLACES.cmlab.ry, dt * 5);
     for (let i = 0; i < 9; i++) p[`bar${i}`].scale.y = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.4 + i * 0.75) * Math.cos(t * 1.1 + i * 0.4));
     p.note.position.y = 5.4 + Math.sin(t * 2) * 0.2; p.note.rotation.z = Math.sin(t * 2.4) * 0.12; p.curse.rotation.z = Math.sin(t * 9) * 0.05; p.curse.scale.setScalar(1 + Math.sin(t * 4.5) * 0.04);
     p.bubbles.position.y = 2 + ((t * 0.4) % 0.5); p.flag.rotation.y = Math.sin(t * 2.2) * 0.28; p.steam.position.y = 0.4 + ((t * 0.35) % 1.4); p.steam.scale.setScalar(Math.max(0.01, Math.sin((((t * 0.35) % 1.4) / 1.4) * Math.PI)));

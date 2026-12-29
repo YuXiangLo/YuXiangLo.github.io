@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLLIDERS, GOOSE_LOOP, GRASS_Y, groundAt, HILL_Y, ROBOT_LOOP, SPAWN, SPOTS, STOPS, TOYS } from '../src/world/layout';
+import { COLLIDERS, GOOSE_LOOP, GRASS_Y, groundAt, HILL_Y, LETTERS_Z, ROBOT_LOOP, SPAWN, SPOTS, STOPS, TOYS } from '../src/world/layout';
 import { PLAYER_RADIUS, pushOut, walk } from '../src/world/motion';
 import * as content from '../src/content';
 import { resumeHtml } from '../src/resume';
@@ -49,6 +49,11 @@ describe('getting around', () => {
   it('keeps fast movement out of walls', () => {
     const [, z] = walk(29.4, -5, 0, -40);
     expect(z).toBeGreaterThan(-12);
+  });
+  it('sends the goose through the gap between XIANG and LUO, not through letters', () => {
+    const crossings = GOOSE_LOOP.flatMap((a, i) => { const b = GOOSE_LOOP[(i + 1) % GOOSE_LOOP.length], t = (LETTERS_Z - a[1]) / (b[1] - a[1]); return t >= 0 && t <= 1 ? [a[0] + (b[0] - a[0]) * t] : []; });
+    expect(crossings).toHaveLength(2);
+    for (const x of crossings) expect((x > 5.2 && x < 5.8) || x > 15.5, `crosses at ${x}`).toBe(true);
   });
   it('keeps toys and animals on clear ground', () => {
     for (const t of TOYS) { expect(groundAt(t.x, t.z)).not.toBeNull(); expect(inside(t.x, t.z, 0.4)).toBe(false); }

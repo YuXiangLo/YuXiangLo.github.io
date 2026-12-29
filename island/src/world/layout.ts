@@ -142,6 +142,6 @@ export const TOYS: Toy[] = [
   { kind: 'pin', x: 18.4, z: 16.8, y: 0.57 }, { kind: 'pin', x: 18.4, z: 17.6, y: 0.57 }, { kind: 'pin', x: 18.4, z: 18.4, y: 0.57 },
 ];
 
-/** Loops for the wandering animals. */
-export const GOOSE_LOOP: [number, number][] = [[9, 12.6], [14.5, 14.8], [21, 16], [20.4, 20], [14.8, 20], [7.4, 17.8]];
+/** Loops for the wandering animals. The goose walks around LUO and passes between XIANG and LUO, the only gap that is wide enough. */
+export const GOOSE_LOOP: [number, number][] = [[5.5, 12.8], [13.6, 12.8], [16.2, 14.4], [21, 16], [20.4, 20], [14.8, 19.8], [9, 17.9], [5.5, 17.9]];
 export const ROBOT_LOOP: [number, number][] = [[5.4, -3.2], [2.2, -0.9], [-2.6, -0.8], [-4.6, -3.6], [-2.6, -0.6], [2.6, -0.8]];
