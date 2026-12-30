@@ -135,8 +135,8 @@ export const TOYS: Toy[] = [
   // Within kicking distance of the robot, so it has something to judge.
   { kind: 'volleyball', x: 1.4, z: 2.6, y: 0.46 }, { kind: 'parcel', x: -2.8, z: 3, y: 0.45, size: 0.9, ry: 0.4 },
   { kind: 'football', x: -7.4, z: 20.6, y: 0.56 }, { kind: 'volleyball', x: -21.5, z: 19.4, y: 0.46 }, { kind: 'basketball', x: -31, z: 12.8, y: 0.5 },
-  { kind: 'beachball', x: 11.4, z: 26, y: 0.75 },
-  { kind: 'cone', x: -4.6, z: 21.4, y: 0.55 }, { kind: 'cone', x: -3.4, z: 22.8, y: 0.55 }, { kind: 'cone', x: 48.6, z: 1, y: 0.55 }, { kind: 'cone', x: 50, z: 2.2, y: 0.55 },
+  { kind: 'beachball', x: 11.4, z: 25, y: 0.75 },
+  { kind: 'cone', x: -4.6, z: 21.4, y: 0.55 }, { kind: 'cone', x: -3.4, z: 22.8, y: 0.55 }, { kind: 'cone', x: 50.2, z: 0.6, y: 0.55 }, { kind: 'cone', x: 51.6, z: 2, y: 0.55 },
   { kind: 'bowling', x: 13, z: 17.4, y: 0.46 },
   { kind: 'pin', x: 17, z: 17.6, y: 0.57 }, { kind: 'pin', x: 17.7, z: 17.2, y: 0.57 }, { kind: 'pin', x: 17.7, z: 18, y: 0.57 },
   { kind: 'pin', x: 18.4, z: 16.8, y: 0.57 }, { kind: 'pin', x: 18.4, z: 17.6, y: 0.57 }, { kind: 'pin', x: 18.4, z: 18.4, y: 0.57 },

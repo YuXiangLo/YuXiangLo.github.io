@@ -21,9 +21,13 @@ export async function createPhysics(letters: Letter[], toyViews: THREE.Object3D[
   const world = new RAPIER.World({ x: 0, y: -22, z: 0 }), fixed = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
   const add = (d: RAPIER.ColliderDesc, friction = 0.9) => world.createCollider(d.setFriction(friction), fixed);
   const land = (b: Blob, top: number) => {
-    const v: number[] = [];
-    for (let i = 0; i < 48; i++) { const t = (i / 48) * 2 * Math.PI, r = radius(t, b); for (const y of [top - 3, top]) v.push(b.x + r * Math.cos(t), y, b.z + r * Math.sin(t)); }
-    const hull = RAPIER.ColliderDesc.convexHull(new Float32Array(v)); if (hull) add(hull);
+    // Triangles, not a convex hull: on a hull with this many sides the bowling pins never came to rest and slowly drifted away.
+    const n = 48, v = [b.x, top, b.z, b.x, top - 3, b.z], f: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const t = (i / n) * 2 * Math.PI, r = radius(t, b); for (const y of [top, top - 3]) v.push(b.x + r * Math.cos(t), y, b.z + r * Math.sin(t));
+      const a = 2 + i * 2, c = 2 + ((i + 1) % n) * 2; f.push(0, c, a, 1, a + 1, c + 1, a, c, c + 1, a, c + 1, a + 1);
+    }
+    add(RAPIER.ColliderDesc.trimesh(new Float32Array(v), new Uint32Array(f), RAPIER.TriMeshFlags.FIX_INTERNAL_EDGES));
   };
   land(SAND, SAND_Y); land(GRASS, GRASS_Y); land(HILL, HILL_Y); land(ISLET_SAND, SAND_Y); land(ISLET, GRASS_Y);
   for (const r of [PIER, BRIDGE]) add(RAPIER.ColliderDesc.cuboid((r.x1 - r.x0) / 2, 0.2, (r.z1 - r.z0) / 2).setTranslation((r.x0 + r.x1) / 2, GRASS_Y - 0.05, (r.z0 + r.z1) / 2));
