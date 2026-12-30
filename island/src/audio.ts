@@ -65,6 +65,9 @@ export function connectSounds() {
     on('mail', () => { tone(300, 0.3, { to: 900, volume: 0.13 }); [784, 1175].forEach((f, i) => tone(f, 0.35, { delay: 0.28 + i * 0.1, volume: 0.1 })); }),
     on('fish', () => { if (enabled()) noise(0.3, 900, 0.16); tone(260, 0.3, { to: 520, volume: 0.08 }); tone(420, 0.09, { to: 1100, delay: 0.62, volume: 0.2 }); }),
     on('dress', () => { if (enabled()) noise(0.22, 1600, 0.12); tone(420, 0.28, { to: 980, volume: 0.1, delay: 0.05 }); }),
+    on('rattle', (n: number) => { if (enabled()) noise(0.35, 240 + n * 60, 0.3); tone(90 + n * 18, 0.25, { type: 'triangle', to: 60, volume: 0.2 }); if (n === 5) tone(300, 1.45, { to: 1500, volume: 0.12 }); }),
+    on('boom', () => { if (enabled()) { noise(2.8, 260, 1.1); noise(0.45, 2200, 0.5); noise(1.4, 700, 0.5, 0.08); } tone(110, 1.4, { to: 28, volume: 0.55 }); }),
+    on('rebuilt', () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, { delay: i * 0.07, volume: 0.13 }))),
     on('jump', () => tone(240, 0.3, { to: 720, volume: 0.12 })),
   ];
   // Sound is on by default, but a browser only allows it after the visitor does something.

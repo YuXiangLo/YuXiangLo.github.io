@@ -2,6 +2,7 @@ import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { Boom } from './Boom';
 import { calm, emit, live, on, useGame } from '../store';
 import { BOTTLE, GOOSE_LOOP, GRASS_Y, PLACES, ROBOT_LOOP } from './layout';
 import { HOODIES } from './hoodies';
@@ -201,4 +202,4 @@ function Confetti() {
   return <instancedMesh ref={ref} args={[undefined, undefined, N]} frustumCulled={false} visible={false}><planeGeometry args={[0.24, 0.34]} /><meshBasicMaterial side={THREE.DoubleSide} /></instancedMesh>;
 }
 
-export const Life = ({ m }: { m: Models }) => <><Goose m={m} /><Robot m={m} /><Rocket m={m} /><BullTalk /><Parcel m={m} /><Moving m={m} /><Bottle m={m} /><Confetti /></>;
+export const Life = ({ m }: { m: Models }) => <><Goose m={m} /><Robot m={m} /><Rocket m={m} /><BullTalk /><Parcel m={m} /><Moving m={m} /><Bottle m={m} /><Boom m={m} /><Confetti /></>;

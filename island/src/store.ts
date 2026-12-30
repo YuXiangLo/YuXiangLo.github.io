@@ -31,11 +31,11 @@ export const live = {
   player: { x: 0, y: 0, z: 30, ry: Math.PI, speed: 0 },
   goose: { x: 9, z: 12.6 }, robot: { x: 5.4, z: -3.2 },
   /** 0 is morning, 1 is sunset. */
-  day: 0, shake: 0, rocketY: 0,
+  day: 0, shake: 0, rocketY: 0, /** The camera watches Yuanta. */ boom: false,
 };
 
 /** Moments that several parts of the world react to. */
-type Name = 'bell' | 'mail' | 'fish' | 'drives' | 'launch' | 'retrain' | 'bull' | 'hit' | 'dress' | 'kick' | 'honk' | 'jump' | 'tidy' | 'confetti' | 'coin' | 'near';
+type Name = 'bell' | 'mail' | 'fish' | 'drives' | 'launch' | 'retrain' | 'bull' | 'hit' | 'dress' | 'kick' | 'honk' | 'jump' | 'tidy' | 'confetti' | 'coin' | 'near' | 'rattle' | 'boom' | 'blast' | 'rebuilt';
 const handlers = new Map<Name, Set<(data?: unknown) => void>>();
 export const on = (name: Name, fn: (data?: any) => void) => {
   if (!handlers.has(name)) handlers.set(name, new Set());

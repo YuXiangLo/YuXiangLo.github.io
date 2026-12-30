@@ -165,14 +165,20 @@ function lobby(g: G) {
 
 /** Yuanta: four dark glass towers that rise like a candlestick chart. */
 function yuanta(root: G) {
-  const g = at(PLACES.yuanta, GRASS_Y, root); lobby(g);
+  const base = at(PLACES.yuanta, GRASS_Y, root); lobby(base);
+  const g = part(group(0, 0, 0, 0, base), 'yuanta'), towers = [[3.3, 0.45], [5, 0], [4.1, 0.3], [6.5, -0.15]];
+  const roof = (up: boolean, x: number, y: number, z: number, p: G) => { slabBox(1.06, 0.5, 2.68, glow(up ? '#f2503f' : '#35b571', 0.2), x, y, z, p, 0.1); slabBox(0.72, 0.06, 2.3, '#25396a', x, y + 0.48, z, p); cyl(0.07, 0.07, 1.1, '#fff6e6', x, y + 0.5, z, p, 8); };
   slabBox(3.6, 3.4, 1.6, FRAME, 0, 1.8, 0, g);
-  [[3.3, 0.45], [5, 0], [4.1, 0.3], [6.5, -0.15]].forEach(([h, z], i) => {
-    const x = -1.62 + i * 1.08, y = 1.8 + h, up = i !== 2;
-    shaft(square(0.98, 2.6, 1.8, x, z), square(0.98, 2.6, y, x, z), Math.round(h / 0.7), i * 7 + 6, g);
-    slabBox(1.06, 0.5, 2.68, glow(up ? '#f2503f' : '#35b571', 0.2), x, y, z, g, 0.1); slabBox(0.72, 0.06, 2.3, '#25396a', x, y + 0.48, z, g); cyl(0.07, 0.07, 1.1, '#fff6e6', x, y + 0.5, z, g, 8);
-  });
+  towers.forEach(([h, z], i) => { const x = -1.62 + i * 1.08, y = 1.8 + h; shaft(square(0.98, 2.6, 1.8, x, z), square(0.98, 2.6, y, x, z), Math.round(h / 0.7), i * 7 + 6, g); roof(i !== 2, x, y, z, g); });
   sign('YUANTA', 0.86, '#dd5a3e', 0, 1.8, 1.95, g);
+  // The same towers in pieces, for Boom.tsx. They are hidden until then.
+  const ruin = part(group(0, 0, 0, 0, base), 'ruin'); let n = 0; const bit = (x: number, y: number, z: number) => part(group(x, y, z, 0, ruin), `bit${n++}`);
+  towers.forEach(([h, z], i) => {
+    const x = -1.62 + i * 1.08, count = Math.round(h / 1.4), t = h / count;
+    for (let k = 0; k < count; k++) { const b = bit(x, 1.8 + (k + 0.5) * t, z); slabBox(0.96, t, 2.58, FRAME, 0, -t / 2, 0, b, 0.04); shaft(square(0.98, 2.6, -t / 2), square(0.98, 2.6, t / 2), 2, i * 7 + 6 + k * 3, b); }
+    roof(i !== 2, 0, -0.25, 0, bit(x, 2.05 + h, z));
+  });
+  sign('YUANTA', 0.86, '#dd5a3e', 0, 0, 0, part(group(0, 1.8, 1.95, 0, ruin), 'bitsign'));
 }
 
 /** UC Capital, shaped like Taipei 101: a tapering base, eight flared sections, and a spire. */

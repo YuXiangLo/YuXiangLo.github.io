@@ -7,7 +7,7 @@ import { GRASS_Y, groundAt, PLACES } from './layout';
 const PITCH = 0.7;
 /** What the camera frames while a card is open: x, y, z and distance. */
 const FOCUS: Record<string, [number, number, number, number]> = {
-  bottle: [9.4, 3.1, -32.6, 17], contact: [PLACES.mailbox.x, 2.6, PLACES.mailbox.z, 17], campus: [PLACES.campus.x, 5.4, PLACES.campus.z, 31], cmlab: [PLACES.cmlab.x, 3.6, PLACES.cmlab.z, 24],
+  boom: [PLACES.yuanta.x + 0.6, 5.6, PLACES.yuanta.z + 2, 37], bottle: [9.4, 3.1, -32.6, 17], contact: [PLACES.mailbox.x, 2.6, PLACES.mailbox.z, 17], campus: [PLACES.campus.x, 5.4, PLACES.campus.z, 31], cmlab: [PLACES.cmlab.x, 3.6, PLACES.cmlab.z, 24],
   sinica: [PLACES.sinica.x, 5.4, PLACES.sinica.z, 25], ailabs: [PLACES.ailabs.x, 5.4, PLACES.ailabs.z, 25], toxictone: [PLACES.toxictone.x, 5.2, PLACES.toxictone.z, 19], scc: [PLACES.scc.x, 4.6, PLACES.scc.z, 15],
   yuanta: [PLACES.yuanta.x, 5.4, PLACES.yuanta.z, 30], uccapital: [PLACES.uccapital.x, 7.6, PLACES.uccapital.z, 40], synology: [PLACES.synology.x, 5, PLACES.synology.z, 31],
   nvidia: [PLACES.rocket.x, 5, PLACES.rocket.z, 33], arcade: [PLACES.arcade.x, 5, PLACES.arcade.z, 27],
@@ -23,13 +23,13 @@ export function CameraRig() {
   }, [gl, s]);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.05), { phase, card, set } = useGame.getState(), p = live.player, aspect = size.width / size.height, tall = Math.max(1, 1.25 / aspect);
-    const focus = card ? FOCUS[card] : undefined;
+    const focus = card ? FOCUS[card] : live.boom ? FOCUS.boom : undefined;
     let dist = 33 * s.zoom * Math.min(1.75, tall);
     if (focus) {
       dist = focus[3] * Math.min(1.7, tall);
       const wide = size.width > 760, reach = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       // Leave room for the card: on the right on wide screens, at the bottom on phones.
-      s.want.set(focus[0] + (wide ? reach * aspect * 0.36 : 0), focus[1], focus[2] + (wide ? 0 : reach * 0.62));
+      s.want.set(focus[0] + (card && wide ? reach * aspect * 0.36 : 0), focus[1], focus[2] + (wide || !card ? 0 : reach * 0.62));
       if (card === 'nvidia') s.want.y += Math.min(live.rocketY, 16) * 0.7;
     } else s.want.set(p.x, (groundAt(p.x, p.z) ?? GRASS_Y) + 1.6, p.z - 2.2);
     if (phase === 'loading') { s.dist = 118; s.look.set(4, 2, 0); }

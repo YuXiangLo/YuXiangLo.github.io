@@ -101,6 +101,12 @@ try {
     await put(p, 10.4, 23.3); await p.waitForFunction(() => island.game.getState().near?.id === 'delivery', { timeout: 3000 }); await wait(700); await shot(p, 't-hoodie-0');
     for (const [i, line] of ['Size XL', 'It looked darker', 'Buy 3', 'The original'].entries()) { await p.keyboard.press('KeyE'); await says(line); await wait(900); await shot(p, `t-hoodie-${i + 1}`); }
   });
+  await check('five kicks blow up Yuanta, and it is rebuilt', async () => {
+    const boom = () => p.evaluate(() => island.live.boom), kick = async (n) => { for (let i = 0; i < n; i++) { await p.keyboard.press('Space'); await wait(500); } };
+    await put(p, 5, -12.8); await wait(300); await kick(4); await wait(200); assert.equal(await boom(), false, 'four kicks were enough'); await kick(1); assert.equal(await boom(), true);
+    await wait(1700); await shot(p, 't-boom'); assert((await state(p)).z > -12, 'the visitor was not blown away'); await p.waitForFunction(() => document.querySelector('.loss')?.textContent.includes('Limit down'), { timeout: 8000 }); await says('Bought the dip.');
+    await p.waitForFunction(() => !island.live.boom, { timeout: 5000 });
+  });
   await check('the bull kicks back', async () => { await put(p, 14.2, -6.4); await wait(400); const a = await state(p); assert.equal(a.near.id, 'bull'); 
     for (const [drop, line] of [['-10%', 'Just a correction.'], ['-20%', 'Bear with me.']]) {
       await put(p, 14.2, -6.4); await p.waitForFunction(() => island.game.getState().near?.id === 'bull', { timeout: 3000 });

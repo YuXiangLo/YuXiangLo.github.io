@@ -43,6 +43,7 @@ export function Player({ m }: { m: Models }) {
       }),
       on('dress', () => { s.spin = 1; if (s.vy <= 0) s.vy = 7.5; }),
       on('tidy', () => m.physics?.tidy()),
+      on('blast', (push: [number, number]) => { s.push = push; s.vy = 11; s.spin = 1; }),
     ];
     return () => { clearTimeout(s.post); s.post = 0; off.forEach((f) => f()); };
   }, [m, s]);
