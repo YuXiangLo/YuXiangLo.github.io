@@ -140,9 +140,19 @@ try {
     const t = await m.touchscreen.touchStart(b[0], b[1]); await t.move(b[0], b[1] - 50); await wait(900); await shot(m, 't-phone-walk'); await t.end(); const c = await state(m); assert(a.z - c.z > 3, `moved ${a.z - c.z}`);
     await wait(300); const d = await state(m); await wait(300); assert(Math.abs((await state(m)).z - d.z) < 0.5, 'did not stop');
   });
+  const selectable = (q) => m.$$eval(q, (l) => l.map((e) => getComputedStyle(e).userSelect || getComputedStyle(e).webkitUserSelect));
+  await check('phone: a long press on the controls selects nothing', async () => {
+    await m.evaluate(() => { const keep = (s) => { if (s.letters !== 3) island.game.setState({ letters: 3 }); }; window.stopKeeping = island.game.subscribe(keep); keep({}); }); // the game counts again all the time await m.waitForSelector('.count');
+    const all = await selectable('.stick, .stick *, .buttons *, .corner *, .skip, .skip *'); assert(all.length > 8); assert(all.every((s) => s === 'none'), all.join());
+    for (const q of ['.stick', '.mini span', '.count']) {
+      const [x, y] = await m.$eval(q, (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }), t = await m.touchscreen.touchStart(x, y); await wait(900); await t.end();
+      assert.equal(await m.evaluate(() => String(getSelection())), '', q); await m.keyboard.press('Escape'); await wait(200);
+    }
+    await m.evaluate(() => { stopKeeping(); island.game.setState({ letters: 0, map: false }); });
+  });
   await check('phone: only Look opens a card, and it fits', async () => {
     await put(m, 28.8, -7.4); await m.waitForSelector('.prompt'); await wait(700); await shot(m, 't-phone-prompt'); await m.tap('.prompt'); await wait(500); assert.equal(await m.$('.card'), null, 'the prompt opened the card'); await m.tap('.go'); await m.waitForSelector('.card'); await wait(1800); await shot(m, 't-phone-card');
-    const r = await m.$eval('.card', (e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; }); assert(r); await m.tap('.close');
+    const r = await m.$eval('.card', (e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; }); assert(r); assert((await selectable('.card h2, .card li')).every((s) => s === 'text')); await m.tap('.close');
   });
   await check('phone: the map and its buttons fit', async () => { await m.tap('.mini'); await m.waitForSelector('.map'); await wait(400); await shot(m, 't-phone-map'); assert(await m.$$eval('.sound, .reset', (l) => l.length === 2 && l.every((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }))); await m.tap('.map .close'); });
   await check('phone: Bubblo shows a note instead', async () => { await put(m, 26, 12.4); await wait(500); await m.tap('.go'); await m.waitForSelector('.note'); assert.equal(await m.$('.main'), null); });
