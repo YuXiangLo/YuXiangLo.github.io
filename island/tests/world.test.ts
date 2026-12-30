@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLLIDERS, GOOSE_LOOP, GRASS_Y, groundAt, HILL_Y, LETTERS_Z, ROBOT_LOOP, SPAWN, SPOTS, STOPS, TOYS } from '../src/world/layout';
+import { CANDLE_W, CANDLES, COLLIDERS, GOOSE_LOOP, GRASS_Y, groundAt, HILL_Y, LETTERS_Z, PIER, ROBOT_LOOP, SPAWN, SPOTS, STOPS, TOYS } from '../src/world/layout';
 import { PLAYER_RADIUS, pushOut, walk } from '../src/world/motion';
 import * as content from '../src/content';
 import { resumeHtml } from '../src/resume';
@@ -39,6 +39,15 @@ describe('getting around', () => {
   });
   it('never leaves land or enters a building', () => {
     for (const [x, z] of reached) { expect(groundAt(x, z)).not.toBeNull(); expect(inside(x, z)).toBe(false); }
+  });
+  it('nobody walks through a candlestick on the pier, and walking along them is smooth', () => {
+    const gap = (x: number, z: number) => Math.min(...CANDLES.map((c) => Math.hypot(Math.max(0, Math.abs(x - c.x) - CANDLE_W / 2), Math.max(0, Math.abs(z - c.z) - CANDLE_W / 2))));
+    for (const side of [-1, 1]) {
+      let p: [number, number] = [10.5, -26];
+      for (let i = 0; i < 200; i++) { p = walk(...p, side * 0.1, -0.1); expect(gap(...p), `at ${p}`).toBeGreaterThan(PLAYER_RADIUS - 0.01); }
+      expect(p[1]).toBeLessThan(PIER.z0 + 0.3);
+    }
+    for (const c of CANDLES) for (const from of [10.5, c.x < 10.5 ? 7 : 14]) if (groundAt(from, c.z) !== null) expect(Math.sign(walk(from, c.z, (c.x - from) * 2, 0)[0] - c.x)).toBe(Math.sign(from - c.x));
   });
   it('needs the stairs to climb the hill', () => {
     expect(groundAt(-19, -13)).toBe(HILL_Y);

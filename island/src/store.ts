@@ -35,7 +35,7 @@ export const live = {
 };
 
 /** Moments that several parts of the world react to. */
-type Name = 'bell' | 'bottle' | 'drives' | 'launch' | 'retrain' | 'bull' | 'hit' | 'dress' | 'kick' | 'honk' | 'jump' | 'tidy' | 'confetti' | 'coin' | 'near';
+type Name = 'bell' | 'mail' | 'fish' | 'drives' | 'launch' | 'retrain' | 'bull' | 'hit' | 'dress' | 'kick' | 'honk' | 'jump' | 'tidy' | 'confetti' | 'coin' | 'near';
 const handlers = new Map<Name, Set<(data?: unknown) => void>>();
 export const on = (name: Name, fn: (data?: any) => void) => {
   if (!handlers.has(name)) handlers.set(name, new Set());

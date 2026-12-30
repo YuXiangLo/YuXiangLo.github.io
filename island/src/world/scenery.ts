@@ -1,6 +1,6 @@
 /** Land, paths, plants, sea life and small signs. */
 import * as THREE from 'three';
-import { BRIDGE, COLLIDERS, DOCK, DOCK_Y, GRASS, GRASS_Y, groundAt, HILL, HILL_Y, inBlob, ISLET, ISLET_SAND, LAMPS, LOST_ISLET, PALMS, PATHS, PIER, radius, SAND, SAND_Y, STAIRS, TREES, type Blob } from './layout';
+import { BOTTLE, BRIDGE, COLLIDERS, DOCK, DOCK_Y, GRASS, GRASS_Y, groundAt, HILL, HILL_Y, inBlob, ISLET, ISLET_SAND, LAMPS, LOST_ISLET, PALMS, PATHS, PIER, radius, SAND, SAND_Y, STAIRS, TREES, type Blob } from './layout';
 import { ball, box, cone, cyl, facet, glow, group, mesh, outline, paint, part, PI, pick, range, ring, rnd, rock, rod, slab, slabBox, text } from './kit';
 
 const shrink = (b: Blob, k: number) => outline({ ...b, a: b.a - k, b: b.b - k });
@@ -130,15 +130,18 @@ function sea(p: THREE.Group) {
   mesh(new THREE.ExtrudeGeometry(f, { depth: 0.16, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 2 }), '#6f86a8', 0, -0.1, -0.08, shark);
   for (let i = 0; i < 12; i++) mesh(new THREE.TorusGeometry(1.15, 0.3, 10, 4, PI / 6), i % 2 ? '#fffaf0' : '#ff7fa0', 0, 0.08, 0, shark).rotation.set(PI / 2, 0, (i * PI) / 6);
 
-  const boat = part(group(17.6, 0, -34, -0.5, p, 1.2), 'boat'), h = new THREE.Shape();
+  const boat = part(group(21, 0, -34, -0.5, p, 1.2), 'boat'), h = new THREE.Shape();
   h.moveTo(-1.5, 0.7); h.lineTo(1.8, 0.8); h.quadraticCurveTo(1.2, -0.2, 0.7, -0.3); h.lineTo(-1.1, -0.3);
   mesh(new THREE.ExtrudeGeometry(h, { depth: 1, bevelEnabled: true, bevelSize: 0.15, bevelThickness: 0.2, bevelSegments: 2 }), '#ff6655', 0, 0.1, -0.5, boat);
   cyl(0.06, 0.08, 4.2, '#a86f43', 0.1, 0.6, 0, boat, 8);
   const sail = (pts: [number, number][], c: string) => mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map((q) => new THREE.Vector2(...q))), { depth: 0.06, bevelEnabled: false }), c, 0, 0, 0, boat);
   sail([[0, 1.3], [0, 4.6], [-1.6, 1.4]], '#fff6e6'); sail([[0.25, 1.3], [1.6, 1.3], [0.25, 4.1]], '#ffc94d');
 
-  const bottle = part(group(2.6, 0.05, 33, 0.6, p), 'bottle');
-  cyl(0.26, 0.26, 0.8, '#8fe3bb', 0, -0.2, 0, bottle, 12); cyl(0.11, 0.25, 0.25, '#8fe3bb', 0, 0.6, 0, bottle, 12); cyl(0.1, 0.1, 0.3, '#8fe3bb', 0, 0.83, 0, bottle, 10); cyl(0.12, 0.12, 0.2, '#b98253', 0, 1.08, 0, bottle, 10);
+  // A message in a bottle, floating next to the pier.
+  const bottle = part(group(...BOTTLE.sea, 0.35, p, 1.7), 'bottle'), glass = new THREE.MeshStandardMaterial({ color: '#1f9d63', transparent: true, opacity: 0.5, roughness: 0.15, depthWrite: false });
+  mesh(new THREE.LatheGeometry([[0, -0.6], [0.24, -0.6], [0.28, -0.54], [0.28, 0.16], [0.24, 0.3], [0.11, 0.42], [0.1, 0.66], [0.13, 0.67], [0.13, 0.73], [0.1, 0.74]].map((q) => new THREE.Vector2(q[0], q[1])), 16), glass, 0, 0, 0, bottle);
+  cyl(0.095, 0.085, 0.24, '#b98253', 0, 0, 0, part(group(0, 0.62, 0, 0, bottle), 'cork'), 10); const note = part(group(0, -0.2, 0, 0, bottle), 'paper');
+  cyl(0.14, 0.14, 0.7, '#fff3d6', 0, -0.35, 0, note, 12); cyl(0.155, 0.155, 0.1, '#e9503f', 0, -0.05, 0, note, 12);
 }
 
 function clouds(p: THREE.Group) {

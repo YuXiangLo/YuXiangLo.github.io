@@ -1,6 +1,6 @@
 /** Buildings and monuments, one function per landmark. */
 import * as THREE from 'three';
-import { GRASS_Y, HILL_Y, PIER, PLACES, type Place } from './layout';
+import { CANDLE_W, CANDLES, GRASS_Y, HILL_Y, PLACES, type Place } from './layout';
 import { HOODIES } from './hoodies';
 import { ball, box, cone, cyl, facet, glow, group, mesh, outline, paint, part, PI, pick, range, ring, rnd, rock, rod, sign, slab, slabBox, text } from './kit';
 
@@ -205,8 +205,7 @@ function taipei101(root: G) {
 function harbor(root: G) {
   yuanta(root);
   taipei101(root);
-  // Candlesticks along the pier, going up on average.
-  for (let i = 0; i < 6; i++) { const z = PIER.z1 - 1.2 - i * 2.2; candle(PIER.x0 + 0.1, GRASS_Y, z, 0.5 + i * 0.22 + (i % 2) * 0.3, i % 3 !== 1, root); candle(PIER.x1 - 0.1, GRASS_Y, z, 0.6 + i * 0.2 + ((i + 1) % 2) * 0.3, i % 3 !== 2, root); }
+  for (const c of CANDLES) candle(c.x, GRASS_Y, c.z, c.h, c.up, root, CANDLE_W);
   // The bull. It holds grudges.
   const b = at(PLACES.bull, GRASS_Y, root); slabBox(2.6, 0.35, 1.7, '#e7dccb', 0, 0, 0, b); const q = part(group(0, 0.35, 0, 0, b), 'bull'), gold = '#ffbe3d', deep = '#e89a28';
   const body = ball(0.85, gold, 0, 1.15, 0, q, 18); body.scale.set(1.25, 0.88, 0.85); ball(0.6, gold, 0.6, 1.45, 0, q); box(0.72, 0.68, 0.7, gold, 1.15, 1.35, 0, q, 0.24); box(0.3, 0.4, 0.55, deep, 1.5, 1.2, 0, q, 0.12);
@@ -264,11 +263,22 @@ function arcade(root: G) {
   for (const [x, z] of [[-1.5, 2.3], [-2.1, 2], [1.4, 2.4]]) cyl(0.24, 0.24, 0.08, '#ffc94d', x, 0.06, z, g);
 }
 
+/** A round-topped mailbox. The door is ajar with a letter in it; Life.tsx opens it. */
 function mailbox(root: G) {
   const g = at(PLACES.mailbox, GRASS_Y, root); slabBox(0.24, 1.3, 0.24, '#a86f43', 0, 0, 0, g); const b = group(0, 1.25, 0, 0, g);
-  slabBox(0.95, 0.5, 1.35, '#ff6655', 0, 0, 0, b); const top = cyl(0.475, 0.475, 1.35, '#ff6655', 0, 0, 0, b, 20); top.rotation.x = PI / 2; top.position.set(0, 0.5, 0); slabBox(0.7, 0.42, 0.06, '#e94f40', 0, 0.08, 0.68, b); text('HELLO', 0.17, 0.03, '#fff6e6', 0, 0.42, 0.72, b);
+  const arch = (r: number, h: number, depth: number, c: string, z: number, p: G) => {
+    const s = new THREE.Shape(); s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, h); s.absarc(0, h, r, 0, PI, false); s.lineTo(-r, 0);
+    return mesh(new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 10 }), c, 0, 0, z, p);
+  };
+  arch(0.475, 0.5, 1.35, '#ff6655', -0.675, b); arch(0.4, 0.47, 0.02, '#7c2a2c', 0.67, b).position.y = 0.06;
+  const door = part(group(0, 0.02, 0.7, 0, b), 'maildoor'); arch(0.475, 0.48, 0.07, '#e94f40', 0, door); text('HELLO', 0.17, 0.03, '#fff6e6', 0, 0.5, 0.08, door);
   const f = part(group(0.5, 0.4, 0.1, 0, b), 'mailflag'); slabBox(0.06, 0.75, 0.1, '#ffc94d', 0.03, 0, 0, f); slabBox(0.06, 0.28, 0.4, '#ffc94d', 0.03, 0.48, 0.18, f);
-  const e = group(0.05, 1.98, 0, 0.3, g); box(0.8, 0.52, 0.06, '#fffdf6', 0, 0.28, 0, e); ball(0.08, '#ff5f52', 0, 0.28, 0.04, e);
+  const e = part(group(0, 0, 0, 0, b), 'mail'), w = 0.78, h = 0.52, line = '#d3b48c'; box(w, h, 0.05, '#fffdf6', 0, 0, 0, e);
+  for (const s of [-1, 1]) { // the folds of the flap and of the pocket below it
+    const fold = (x0: number, y0: number, x1: number, y1: number) => { box(Math.hypot(x1 - x0, y1 - y0), 0.022, 0.012, line, ((x0 + x1) / 2) * s, (y0 + y1) / 2, 0.028, e).rotation.z = Math.atan2(y1 - y0, x1 - x0) * s; };
+    fold(0, -0.03, w / 2, h / 2); fold(0.12, 0.05, w / 2, -h / 2);
+  }
+  const seal = cyl(0.085, 0.085, 0.03, '#e0453a', 0, 0, 0, e, 16); seal.rotation.x = PI / 2; seal.position.set(0, -0.02, 0.04);
 }
 
 /** A big open parcel with three more hoodies in it. */

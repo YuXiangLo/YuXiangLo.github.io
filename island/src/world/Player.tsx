@@ -11,7 +11,7 @@ import { walk } from './motion';
 const SPEED = 9;
 
 export function Player({ m }: { m: Models }) {
-  const s = useRef({ vx: 0, vz: 0, vy: 0, push: [0, 0] as [number, number], phase: 0, kick: 0, idle: 0, counted: 0, spin: 0, wave: 0, cheer: 0, show: 0, hop: 0, dir: 1, posing: false, aside: null as [number, number] | null, asideFor: 0 }).current;
+  const s = useRef({ vx: 0, vz: 0, vy: 0, push: [0, 0] as [number, number], phase: 0, kick: 0, idle: 0, counted: 0, spin: 0, wave: 0, cheer: 0, show: 0, hop: 0, dir: 1, posing: false, aside: null as [number, number] | null, asideFor: 0, post: 0 }).current;
   useEffect(() => {
     Object.assign(live.player, { x: SPAWN[0], z: SPAWN[1], y: groundAt(...SPAWN)! });
     const jumpTo = (id: string) => {
@@ -30,18 +30,21 @@ export function Player({ m }: { m: Models }) {
         s.push = [(dx / d) * 17, (dz / d) * 17]; s.vy = 9; live.shake = 0.35; emit('hit');
       }, 620)),
       on('near', () => {
-        const near = useGame.getState().near; if (!near) return;
+        const near = useGame.getState().near; if (!near || s.post) return;
         const spot = SPOTS.find((q) => q.id === near.id), { set } = useGame.getState();
-        const events = { campus: 'bell', mailbox: 'bottle', delivery: 'dress', synology: 'drives', nvidia: 'launch', arcade: 'coin', bull: 'bull', robot: 'retrain', goose: 'honk' } as const;
+        const events = { campus: 'bell', mailbox: 'mail', bottle: 'fish', delivery: 'dress', synology: 'drives', nvidia: 'launch', arcade: 'coin', bull: 'bull', robot: 'retrain', goose: 'honk' } as const;
         const event = events[near.id as keyof typeof events]; if (event) emit(event);
         const card = near.id === 'goose' ? 'goose' : spot?.card; if (spot?.stand) s.dir = Math.sign(spot.x - spot.stand[0]) || 1;
         s.posing = event === 'dress'; if (s.posing) { s.aside = spot?.stand ?? null; s.asideFor = 0; }
-        if (card) { set({ card }); s.aside = spot?.stand ?? null; s.asideFor = 0; }
+        const show = () => { set({ card }); s.aside = spot?.stand ?? null; s.asideFor = 0; };
+        const delay = calm ? 0 : event === 'mail' ? 550 : event === 'fish' ? 950 : 0; // the letter comes out first, then the card opens
+        if (card && delay) s.post = window.setTimeout(() => { s.post = 0; const g = useGame.getState(); if (g.near?.id === near.id && !g.card && !g.map) show(); }, delay);
+        else if (card) show();
       }),
       on('dress', () => { s.spin = 1; if (s.vy <= 0) s.vy = 7.5; }),
       on('tidy', () => m.physics?.tidy()),
     ];
-    return () => off.forEach((f) => f());
+    return () => { clearTimeout(s.post); s.post = 0; off.forEach((f) => f()); };
   }, [m, s]);
 
   useFrame((state, raw) => {

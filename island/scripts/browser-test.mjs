@@ -68,6 +68,10 @@ try {
     if (id === 'nvidia') assert((await state(p)).rocketY > 1, 'rocket did not lift off');
     await shot(p, `t-card-${card}`); await p.keyboard.press('Escape'); await wait(150); assert.equal(await p.$('.card'), null);
   });
+  await check('the bottle can be fished out again and again', async () => {
+    await put(p, 10.4, -32.6);
+    for (let i = 0; i < 2; i++) { await p.waitForFunction(() => island.game.getState().near?.id === 'bottle', { timeout: 4000 }); await p.keyboard.press('KeyE'); await p.waitForSelector('.letter'); await wait(1500); if (!i) await shot(p, 't-card-bottle'); assert.equal(await p.$('.letter a, .letter .main'), null); await p.click('.letter .close'); await wait(300); assert.equal(await p.$('.card'), null); }
+  });
   await check('Bubblo starts and closes', async () => {
     await put(p, 26, 12.4); await wait(400); await p.evaluate(() => document.activeElement?.blur()); await p.keyboard.press('KeyE'); await p.waitForSelector('.main'); await p.click('.main'); await p.waitForSelector('iframe');
     const f = await (await p.$('iframe')).contentFrame(); await f.waitForFunction(() => document.querySelector('#unity-loading-bar')?.style.display === 'none', { timeout: 90000 }); await wait(3500); await shot(p, 't-bubblo');

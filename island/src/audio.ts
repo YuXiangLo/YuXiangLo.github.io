@@ -62,7 +62,8 @@ export function connectSounds() {
     on('coin', () => { tone(988, 0.09, { type: 'square', volume: 0.07 }); tone(1319, 0.4, { type: 'square', volume: 0.07, delay: 0.09 }); }),
     on('retrain', () => { if (useGame.getState().trained) { [784, 1047].forEach((f, i) => tone(f, 0.2, { delay: i * 0.1, volume: 0.14 })); return; } for (let i = 0; i < 14; i++) tone(300 + ((i * 7) % 5) * 120, 0.08, { type: 'square', volume: 0.04, delay: i * 0.13 }); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, { delay: 2 + i * 0.1, volume: 0.14 })); }),
     on('launch', () => { for (let i = 0; i < 3; i++) tone(440, 0.2, { delay: i, volume: 0.15 }); tone(880, 0.6, { delay: 3, volume: 0.15 }); if (enabled()) noise(6, 380, 0.7, 3); }),
-    on('bottle', () => tone(300, 0.35, { to: 900, volume: 0.15 })),
+    on('mail', () => { tone(300, 0.3, { to: 900, volume: 0.13 }); [784, 1175].forEach((f, i) => tone(f, 0.35, { delay: 0.28 + i * 0.1, volume: 0.1 })); }),
+    on('fish', () => { if (enabled()) noise(0.3, 900, 0.16); tone(260, 0.3, { to: 520, volume: 0.08 }); tone(420, 0.09, { to: 1100, delay: 0.62, volume: 0.2 }); }),
     on('dress', () => { if (enabled()) noise(0.22, 1600, 0.12); tone(420, 0.28, { to: 980, volume: 0.1, delay: 0.05 }); }),
     on('jump', () => tone(240, 0.3, { to: 720, volume: 0.12 })),
   ];

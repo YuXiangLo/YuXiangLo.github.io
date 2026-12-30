@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { calm, emit, live, on, useGame } from '../store';
-import { GOOSE_LOOP, GRASS_Y, PLACES, ROBOT_LOOP } from './layout';
+import { BOTTLE, GOOSE_LOOP, GRASS_Y, PLACES, ROBOT_LOOP } from './layout';
 import { HOODIES } from './hoodies';
 import type { Models } from './models';
 import { createBrain, type Thing, type Thought } from './robot';
@@ -141,9 +141,9 @@ function drawScreen(c: CanvasRenderingContext2D, t: number) {
 
 /** Everything that sways, spins or slides. */
 function Moving({ m }: { m: Models }) {
-  const s = useRef({ bell: 0, drives: 0, bull: 0, bottle: -1, screen: -1, nap: 0 }).current, p = m.parts;
+  const s = useRef({ bell: 0, drives: 0, bull: 0, mail: 0, ring: 0, screen: -1, nap: 0 }).current, p = m.parts;
   const screen = useMemo(() => { const tex = ((p.screen as THREE.Mesh).material as THREE.MeshBasicMaterial).map as THREE.CanvasTexture; return { tex, c: (tex.image as HTMLCanvasElement).getContext('2d')! }; }, [p]);
-  useEffect(() => { const off = [on('bell', () => (s.bell = 4)), on('drives', () => (s.drives = 5.5)), on('bull', () => (s.bull = 1.3)), on('bottle', () => (s.bottle = 0))]; return () => off.forEach((f) => f()); }, [s]);
+  useEffect(() => { const off = [on('bell', () => (s.bell = 4)), on('drives', () => (s.drives = 5.5)), on('bull', () => (s.bull = 1.3)), on('mail', () => (s.ring = 0.8))]; return () => off.forEach((f) => f()); }, [s]);
   useFrame((st, raw) => {
     const dt = Math.min(raw, 0.05), t = st.clock.elapsedTime;
     s.bell = Math.max(0, s.bell - dt); p.bell.rotation.x = Math.sin(s.bell * 7) * 0.16 * s.bell;
@@ -154,11 +154,34 @@ function Moving({ m }: { m: Models }) {
     p.note.position.y = 5.4 + Math.sin(t * 2) * 0.2; p.note.rotation.z = Math.sin(t * 2.4) * 0.12; p.curse.rotation.z = Math.sin(t * 9) * 0.05; p.curse.scale.setScalar(1 + Math.sin(t * 4.5) * 0.04);
     p.bubbles.position.y = 2 + ((t * 0.4) % 0.5); p.flag.rotation.y = Math.sin(t * 2.2) * 0.28; p.steam.position.y = 0.4 + ((t * 0.35) % 1.4); p.steam.scale.setScalar(Math.max(0.01, Math.sin((((t * 0.35) % 1.4) / 1.4) * Math.PI)));
     p.duck.position.x = -1.7 + Math.sin(t * 0.7) * 0.25; p.duck.rotation.z = Math.sin(t * 1.8) * 0.08; p.capybara.position.y = 0.05 + Math.sin(t * 1.1) * 0.03;
-    p.shark.position.set(-41 + Math.sin(t * 0.25) * 2, Math.sin(t * 1.3) * 0.08, 25 + Math.cos(t * 0.25) * 2.4); p.shark.rotation.z = Math.sin(t * 1.1) * 0.06; p.boat.position.x = 17.6 + Math.sin(t * 0.12) * 5; p.boat.rotation.z = Math.sin(t * 0.9) * 0.05; p.stick.rotation.z = Math.sin(t * 3) * 0.25;
+    p.shark.position.set(-41 + Math.sin(t * 0.25) * 2, Math.sin(t * 1.3) * 0.08, 25 + Math.cos(t * 0.25) * 2.4); p.shark.rotation.z = Math.sin(t * 1.1) * 0.06; p.boat.position.x = 21 + Math.sin(t * 0.12) * 5; p.boat.rotation.z = Math.sin(t * 0.9) * 0.05; p.stick.rotation.z = Math.sin(t * 3) * 0.25;
     for (let i = 0; i < 5; i++) p[`cloud${i}`].position.x += dt * 0.35 * (p[`cloud${i}`].position.x > 90 ? -520 : 1);
-    if (s.bottle >= 0) { s.bottle += dt / 1.5; const k = Math.min(1, s.bottle); p.bottle.position.set(3.6 + k * 7, 3 + Math.sin(k * Math.PI) * 5 - k * 2.95, 24 + k * 12); p.bottle.rotation.z = 0.5 + k * 9; p.mailflag.rotation.x = -Math.min(1, k * 3) * 1.4; if (s.bottle > 1.6) s.bottle = -1; }
-    else { p.bottle.position.y = 0.05 + Math.sin(t * 1.4) * 0.06; p.bottle.rotation.z = 0.5 + Math.sin(t * 1.1) * 0.12; p.mailflag.rotation.x *= 1 - dt; }
+    // You have mail: the door drops open, the flag goes down and the letter jumps out. It goes back in when the card closes.
+    s.ring = Math.max(0, s.ring - dt); const mail = s.ring > 0 || useGame.getState().card === 'contact';
+    s.mail = calm ? +mail : THREE.MathUtils.clamp(s.mail + (mail ? dt / 0.8 : -dt / 0.6), 0, 1);
+    const open = THREE.MathUtils.smoothstep(s.mail, 0, 0.35), out = THREE.MathUtils.smoothstep(s.mail, 0.2, 1), hop = Math.sin(out * Math.PI);
+    p.maildoor.rotation.x = 0.28 + open * 1.72; p.mailflag.rotation.x = open * 1.45;
+    p.mail.position.set(0, 0.74 + out * 1.15 + hop * 0.55 + out * Math.sin(t * 2.2) * 0.05, 0.8 + out * 0.29); p.mail.rotation.set(-0.12 - out * 0.3, out * Math.PI * 2, 0.16 * (1 - out) + out * Math.sin(t * 1.7) * 0.06); p.mail.scale.setScalar(1 + out * 0.55);
     const f = Math.floor(t * 4); if (f !== s.screen && near(PLACES.arcade.x, PLACES.arcade.z, 32)) { s.screen = f; drawScreen(screen.c, t); screen.tex.needsUpdate = true; }
+  });
+  return null;
+}
+
+/** A message in a bottle: it jumps out of the sea, the cork pops and the note comes out. After reading it drops back into the sea. */
+const SEA = BOTTLE.sea, HAND = BOTTLE.held;
+function Bottle({ m }: { m: Models }) {
+  const s = useRef({ ring: 0, up: 0, held: false }).current, { bottle, cork, paper } = m.parts;
+  useEffect(() => on('fish', () => (s.ring = 1.3)), [s]);
+  useFrame((st, raw) => {
+    const dt = Math.min(raw, 0.05), t = st.clock.elapsedTime, reading = useGame.getState().card === 'bottle';
+    s.ring = Math.max(0, s.ring - dt); if (reading) s.held = true;
+    if (s.held && !reading) { s.held = false; s.ring = 0; }
+    const up = reading || s.ring > 0; s.up = calm ? +up : THREE.MathUtils.clamp(s.up + (up ? dt / 1.1 : -dt / 0.8), 0, 1);
+    const fly = THREE.MathUtils.smoothstep(s.up, 0, 0.55), pop = THREE.MathUtils.smoothstep(s.up, 0.55, 0.85), out = THREE.MathUtils.smoothstep(s.up, 0.65, 1), sea = 1 - fly;
+    bottle.position.set(THREE.MathUtils.lerp(SEA[0], HAND[0], fly), THREE.MathUtils.lerp(SEA[1], HAND[1], fly) + Math.sin(fly * Math.PI) * 1.4 + Math.sin(t * 1.4) * 0.07, SEA[2]);
+    bottle.rotation.set(Math.sin(t * 0.8) * 0.1 * sea, 0.35 * sea, (1.05 + Math.sin(t * 1.1) * 0.12) * sea - fly * 0.12 + Math.sin(fly * Math.PI) * 2);
+    cork.position.set(pop * 0.5, 0.62 + Math.sin(pop * Math.PI * 0.6) * 0.9, 0); cork.rotation.z = -pop * 5; cork.scale.setScalar(Math.max(0.001, 1 - pop ** 4));
+    const thin = 1 - Math.sin(Math.min(1, out * 1.3) * Math.PI) * 0.45; paper.position.y = -0.2 + out * 1.42; paper.rotation.z = 0.14 + out * 0.5; paper.scale.set(thin, 1, thin);
   });
   return null;
 }
@@ -178,4 +201,4 @@ function Confetti() {
   return <instancedMesh ref={ref} args={[undefined, undefined, N]} frustumCulled={false} visible={false}><planeGeometry args={[0.24, 0.34]} /><meshBasicMaterial side={THREE.DoubleSide} /></instancedMesh>;
 }
 
-export const Life = ({ m }: { m: Models }) => <><Goose m={m} /><Robot m={m} /><Rocket m={m} /><BullTalk /><Parcel m={m} /><Moving m={m} /><Confetti /></>;
+export const Life = ({ m }: { m: Models }) => <><Goose m={m} /><Robot m={m} /><Rocket m={m} /><BullTalk /><Parcel m={m} /><Moving m={m} /><Bottle m={m} /><Confetti /></>;

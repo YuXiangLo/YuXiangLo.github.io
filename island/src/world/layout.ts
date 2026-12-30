@@ -70,7 +70,20 @@ export const PALMS: [x: number, z: number, scale: number, lean: number][] = [
 ];
 export const LAMPS: [number, number][] = [[-4.4, 9.6], [6.9, 0.6], [-13, 9.8], [-15.8, -8.2], [-27.8, -7.4], [7.2, -11.6], [23.2, -5.6], [35.4, -1], [50.4, -7.2], [19, 13], [2.6, 19.6]];
 
+/** Candlesticks along the pier, going up on average. `h` is the body, `up` its colour. */
+export const CANDLE_W = 0.42;
+export const CANDLES: { x: number; z: number; h: number; up: boolean }[] = Array.from({ length: 6 }, (_, i) => {
+  const z = PIER.z1 - 1.2 - i * 2.2;
+  return [{ x: PIER.x0 + 0.1, z, h: 0.5 + i * 0.22 + (i % 2) * 0.3, up: i % 3 !== 1 }, { x: PIER.x1 - 0.1, z, h: 0.6 + i * 0.2 + ((i + 1) % 2) * 0.3, up: i % 3 !== 2 }];
+}).flat();
+/** Each row stops people like a railing, from the first candlestick to the end of the pier, so nobody walks through one or gets caught between two. */
+const RAIL_Z = PIER.z1 - 1.2 + CANDLE_W / 2;
+
+/** Where the bottle floats, next to the pier, and where it is held up while someone reads the note. */
+export const BOTTLE = { sea: [6.9, 0.2, -32.6], held: [7.7, 3.3, -32.6] } as const;
+
 export const COLLIDERS: Collider[] = [
+  ...[PIER.x0 + 0.1, PIER.x1 - 0.1].map((x) => box(x, (RAIL_Z + PIER.z0) / 2, CANDLE_W, RAIL_Z - PIER.z0, 0, 2.2)),
   box(-28, 4, 9.6, 5, 0.22, 7), box(-27.1, 7.3, 3.8, 1.4, 0.22, 3), box(-17, 2.6, 6, 4.2, 0.04, 5),
   box(-27, -14, 6.4, 4.6, 0.12, 5), box(-17.4, -14.6, 6.8, 4.4, 0, 5), box(-9.6, -12.4, 3.6, 2, -0.12, 4), box(-21.9, -10.6, 1.8, 0.7, 0.1, 3),
   round(0.2, -5.6, 3.3, 0.7),
@@ -119,6 +132,7 @@ export const SPOTS: Spot[] = [
   { id: 'toxictone', stop: 'hill', x: -9.8, z: -10, r: 2.6, prompt: 'Listen to ToxicTone', card: 'toxictone', stand: [-12.5, -10.5] },
   { id: 'yuanta', stop: 'harbor', x: 4.2, z: -13.6, r: 2.9, prompt: 'Look inside Yuanta', card: 'yuanta', stand: [0.5, -13.6] },
   { id: 'uccapital', stop: 'harbor', x: 17.2, z: -13.2, r: 2.9, prompt: 'Look inside UC Capital', card: 'uccapital', stand: [14, -13.2] },
+  { id: 'bottle', stop: 'harbor', x: 9.7, z: -32.6, r: 2.2, prompt: 'Fish out the bottle', card: 'bottle', stand: [11, -32.6] },
   { id: 'bull', stop: 'harbor', x: 14.2, z: -8.6, r: 2.7, prompt: 'Kick the bull' },
   { id: 'synology', stop: 'synology', x: 28.8, z: -7.6, r: 3.6, prompt: 'Slide out the drives', card: 'synology', stand: [24.4, -7.6] },
   { id: 'nvidia', stop: 'launch', x: 52.4, z: 1.6, r: 3, prompt: 'Press the launch button', card: 'nvidia' },

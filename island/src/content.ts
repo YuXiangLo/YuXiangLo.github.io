@@ -153,6 +153,12 @@ const goose: Entry = {
   intro: 'Slightly chewed, still readable.', highlights: [], links: [{ label: 'Open the resume', href: 'resume/' }],
 };
 
+/** The note in the bottle next to the pier. */
+const bottle: Entry = {
+  id: 'bottle', org: 'A message in a bottle', role: '', dates: 'For whoever finds this',
+  intro: "You fished a stranger's bottle out of the sea, but grabbing a coffee with him is too much? Fine. Just DM, then.", highlights: [],
+};
+
 export const cards: Record<string, Entry> = Object.fromEntries(
-  [contact, goose, ...education, ...jobs, ...papers, ...projects].map((e) => [e.id, e]),
+  [contact, goose, bottle, ...education, ...jobs, ...papers, ...projects].map((e) => [e.id, e]),
 );

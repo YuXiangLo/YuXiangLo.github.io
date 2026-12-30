@@ -67,11 +67,11 @@ function MapPanel() {
 function Card({ id }: { id: string }) {
   const { set, touch } = useGame.getState(), e = cards[id], panel = usePanel<HTMLElement>(), title = e.org.length > 40;
   return (
-    <aside className="panel card" role="dialog" aria-label={e.org} tabIndex={-1} ref={panel} key={id}>
+    <aside className={`panel card${id === 'bottle' ? ' letter' : ''}`} role="dialog" aria-label={e.org} tabIndex={-1} ref={panel} key={id}>
       <Close onClick={() => set({ card: null })} />
       <p className={`when${e.now ? ' now' : ''}${e.next ? ' next' : ''}`}>{e.dates}</p>
-      <h2 className={title ? 'long' : ''}>{e.org}</h2><p className="role">{e.role}</p>
-      {e.intro && <p>{e.intro}</p>}
+      <h2 className={title ? 'long' : ''}>{e.org}</h2>{e.role && <p className="role">{e.role}</p>}
+      {e.intro && <p className="intro">{e.intro}</p>}
       {e.highlights.length > 0 && <ul>{e.highlights.map((h) => <li key={h}>{h}</li>)}</ul>}
       {id === 'arcade' && (touch ? <p className="note">Bubblo needs a keyboard, so it can only be played on a computer. Come back with one!</p> : <button className="main" onClick={() => set({ game: true })}>Play Bubblo <small>about 36 MB</small></button>)}
       {e.links && <p className="links">{e.links.map((l) => <a key={l.href} href={l.href} {...(l.href.startsWith('https') ? { target: '_blank', rel: 'noreferrer' } : {})}>{l.label}</a>)}</p>}

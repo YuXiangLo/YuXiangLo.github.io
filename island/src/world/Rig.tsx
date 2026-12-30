@@ -7,7 +7,7 @@ import { GRASS_Y, groundAt, PLACES } from './layout';
 const PITCH = 0.7;
 /** What the camera frames while a card is open: x, y, z and distance. */
 const FOCUS: Record<string, [number, number, number, number]> = {
-  contact: [PLACES.mailbox.x, 2.6, PLACES.mailbox.z, 17], campus: [PLACES.campus.x, 5.4, PLACES.campus.z, 31], cmlab: [PLACES.cmlab.x, 3.6, PLACES.cmlab.z, 24],
+  bottle: [9.4, 3.1, -32.6, 17], contact: [PLACES.mailbox.x, 2.6, PLACES.mailbox.z, 17], campus: [PLACES.campus.x, 5.4, PLACES.campus.z, 31], cmlab: [PLACES.cmlab.x, 3.6, PLACES.cmlab.z, 24],
   sinica: [PLACES.sinica.x, 5.4, PLACES.sinica.z, 25], ailabs: [PLACES.ailabs.x, 5.4, PLACES.ailabs.z, 25], toxictone: [PLACES.toxictone.x, 5.2, PLACES.toxictone.z, 19], scc: [PLACES.scc.x, 4.6, PLACES.scc.z, 15],
   yuanta: [PLACES.yuanta.x, 5.4, PLACES.yuanta.z, 30], uccapital: [PLACES.uccapital.x, 7.6, PLACES.uccapital.z, 40], synology: [PLACES.synology.x, 5, PLACES.synology.z, 31],
   nvidia: [PLACES.rocket.x, 5, PLACES.rocket.z, 33], arcade: [PLACES.arcade.x, 5, PLACES.arcade.z, 27],
