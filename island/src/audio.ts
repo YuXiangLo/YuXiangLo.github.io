@@ -2,7 +2,7 @@
 import { live, on, useGame } from './store';
 
 let ctx: AudioContext | null = null, out: GainNode;
-const enabled = () => ctx?.state === 'running' && useGame.getState().sound;
+const enabled = () => !!ctx && useGame.getState().sound;
 
 function tone(freq: number, length: number, { type = 'sine' as OscillatorType, to = freq, volume = 0.2, delay = 0 } = {}) {
   if (!enabled()) return;
@@ -28,26 +28,21 @@ async function playMusic(c: AudioContext) {
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = await c.decodeAudioData(await r.arrayBuffer());
     // The file has half a second to spare at both ends (see scripts/music.sh), so this stretch repeats without a gap.
     s.loop = true; s.loopStart = 0.25; s.loopEnd = 0.25 + MUSIC.length;
-    g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(MUSIC.volume, c.currentTime + 0.5);
+    g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(MUSIC.volume, c.currentTime + 2);
     s.connect(g).connect(out); s.start(0, 0.5);
   } catch { /* the island works without music */ }
 }
 
-/** Prepares everything and plays as soon as the browser allows it. Most wait for a first click or key, so the music is ready by then. */
-function start() {
-  if (!ctx) {
-    ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = 0.7; out.connect(ctx.destination);
-    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noiseBuffer.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    noise(0, 420, 0.05, 0, true); void playMusic(ctx);
-  }
-  return ctx.resume();
-}
 export async function setSound(sound: boolean) {
   useGame.getState().set({ sound });
   try { localStorage.setItem('sound', sound ? 'on' : 'off'); } catch { /* it just will not be remembered */ }
-  if (sound) await start();
+  if (sound && !ctx) {
+    ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
+    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = noiseBuffer.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    noise(0, 420, 0.05, 0, true); void playMusic(ctx);
+  }
   if (!ctx) return;
-  out.gain.setTargetAtTime(sound ? 0.7 : 0, ctx.currentTime, 0.1);
+  await ctx.resume(); out.gain.setTargetAtTime(sound ? 0.7 : 0, ctx.currentTime, 0.1);
   if (sound) [523, 659, 784].forEach((f, i) => tone(f, 0.25, { delay: i * 0.08, volume: 0.12 }));
 }
 
@@ -71,14 +66,14 @@ export function connectSounds() {
     on('dress', () => { if (enabled()) noise(0.22, 1600, 0.12); tone(420, 0.28, { to: 980, volume: 0.1, delay: 0.05 }); }),
     on('jump', () => tone(240, 0.3, { to: 720, volume: 0.12 })),
   ];
-  // Sound is on by default. It is tried as soon as the island shows; most browsers then wait until the visitor does something.
+  // Sound is on by default, but a browser only allows it after the visitor does something.
   const gestures = ['pointerdown', 'pointerup', 'keydown'] as const, forget = () => gestures.forEach((g) => removeEventListener(g, wake, true));
   const wake = (e: Event) => {
     if (navigator.userActivation?.hasBeenActive === false || (e.target instanceof Element && e.target.closest('.sound'))) return;
-    forget(); if (useGame.getState().sound) void start();
+    forget(); if (!ctx && useGame.getState().sound) void setSound(true);
   };
   gestures.forEach((g) => addEventListener(g, wake, true));
   const pause = () => { if (ctx) void (document.hidden || useGame.getState().game ? ctx.suspend() : ctx.resume()); };
-  document.addEventListener('visibilitychange', pause); const stop = useGame.subscribe((s, p) => { if (s.game !== p.game) pause(); if (p.phase === 'loading' && s.phase !== 'loading' && s.sound) void start(); });
+  document.addEventListener('visibilitychange', pause); const stop = useGame.subscribe((s, p) => { if (s.game !== p.game) pause(); });
   return () => { off.forEach((f) => f()); stop(); forget(); document.removeEventListener('visibilitychange', pause); };
 }
