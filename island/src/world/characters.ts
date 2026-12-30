@@ -47,6 +47,16 @@ export function buildLetters(): Letter[] {
 }
 export const LETTER_FLOOR = GRASS_Y;
 
+/** A five-sided patch that follows a ball of the given radius, so no corner sticks out when it rolls. It faces up. */
+function pentagon(size: number, radius: number, n = 4) {
+  const at: number[] = [], normal: number[] = [], v = new THREE.Vector3(), corner = (i: number) => new THREE.Vector3(size * Math.sin((i * 2 * PI) / 5), 0, size * Math.cos((i * 2 * PI) / 5));
+  for (let k = 0; k < 5; k++) {
+    const a = corner(k), b = corner(k + 1), put = (i: number, j: number) => { v.set(0, 0, 0).addScaledVector(a, i / n).addScaledVector(b, j / n); v.y = Math.sqrt(radius ** 2 - v.x ** 2 - v.z ** 2); at.push(v.x, v.y, v.z); v.normalize(); normal.push(v.x, v.y, v.z); };
+    for (let i = 0; i < n; i++) for (let j = 0; i + j < n; j++) { put(i, j); put(i + 1, j); put(i, j + 1); if (i + j < n - 1) { put(i + 1, j); put(i + 1, j + 1); put(i, j + 1); } }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((at.length / 3) * 2), 2));
+  return g;
+}
 export function buildToy({ kind, size = 1 }: Toy) {
   const g = new THREE.Group();
   if (kind === 'football') {
@@ -55,12 +65,19 @@ export function buildToy({ kind, size = 1 }: Toy) {
     for (let i = 0; i < p.count; i++) {
       const v = new THREE.Vector3().fromBufferAttribute(p, i).normalize(), k = v.toArray().map((q) => q.toFixed(2)).join();
       if (seen.has(k)) continue; seen.add(k);
-      const o = mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.03, 5), '#33304f', 0, 0, 0, g); o.position.copy(v).multiplyScalar(0.54); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+      mesh(pentagon(0.19, 0.555), '#33304f', 0, 0, 0, g).quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
     }
   } else if (kind === 'volleyball') { ball(0.45, '#fff6e6', 0, 0, 0, g); ring(0.44, 0.03, '#3f7fd0', 0, 0, 0, g); ring(0.44, 0.03, '#ffc94d', 0, 0, 0, g).rotation.x = PI / 2; ring(0.44, 0.03, '#3f7fd0', 0, 0, 0, g).rotation.y = PI / 2; }
   else if (kind === 'basketball') { ball(0.48, '#f0803a', 0, 0, 0, g); for (const [a, b] of [[0, 0], [PI / 2, 0], [0, PI / 2]]) ring(0.472, 0.02, '#4a2a1c', 0, 0, 0, g).rotation.set(a, b, 0); }
   else if (kind === 'beachball') for (let i = 0; i < 6; i++) mesh(new THREE.SphereGeometry(0.75, 5, 14, (i * PI) / 3, PI / 3), ['#ff6655', '#fffaf0', '#ffc94d', '#fffaf0', '#5bd0c6', '#fffaf0'][i], 0, 0, 0, g);
-  else if (kind === 'bowling') { ball(0.45, '#5a43c9', 0, 0, 0, g, 24); for (const [x, y] of [[0, 0.1], [0.12, 0.02], [0.1, 0.16]]) ball(0.05, '#1c1846', x, 0.38 + y * 0.1, 0.2 + y, g, 8); }
+  else if (kind === 'bowling') {
+    ball(0.45, '#5a43c9', 0, 0, 0, g, 24);
+    const mid = new THREE.Vector3(0.05, 0.8, 0.6).normalize(), up = new THREE.Vector3(0, 1, 0), side = up.clone().cross(mid).normalize(), over = mid.clone().cross(side);
+    for (const [x, y, r] of [[-0.068, 0.05, 0.045], [0.068, 0.05, 0.045], [0, -0.09, 0.055]]) { // three finger holes, flat on the surface
+      const n = mid.clone().multiplyScalar(0.45).addScaledVector(side, x).addScaledVector(over, y).normalize();
+      const o = cyl(r, r, 0.014, '#1c1846', 0, 0, 0, g, 16); o.position.copy(n).multiplyScalar(0.446); o.quaternion.setFromUnitVectors(up, n);
+    }
+  }
   else if (kind === 'cone') { slabBox(0.85, 0.1, 0.85, '#ff7a3d', 0, -0.54, 0, g); cyl(0.09, 0.32, 1, '#ff7a3d', 0, -0.46, 0, g, 16); cyl(0.17, 0.24, 0.27, '#fffaf0', 0, -0.12, 0, g, 16); }
   else if (kind === 'pin') { mesh(new THREE.LatheGeometry([[0, 0], [0.13, 0], [0.22, 0.32], [0.18, 0.6], [0.09, 0.8], [0.13, 0.98], [0.09, 1.1], [0, 1.13]].map((q) => new THREE.Vector2(q[0], q[1])), 16), '#fffdf6', 0, -0.565, 0, g); cyl(0.115, 0.13, 0.07, '#ff5f52', 0, 0.16, 0, g, 16); }
   else { box(size, size, size, '#d9a066', 0, 0, 0, g, 0.05); box(size + 0.02, size + 0.02, size * 0.18, '#f3d7a4', 0, 0, 0, g, 0.03); text('TAOBAO', size * 0.14, 0.02, '#e9503f', 0, -size * 0.22, size / 2 + 0.01, g); }

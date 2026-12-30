@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import { buildToy, toyShape } from '../src/world/characters';
 import { COLLIDERS, GRASS, HILL, inBlob, ISLET, TOYS } from '../src/world/layout';
 import { pushOut } from '../src/world/motion';
 import { createPhysics } from '../src/world/physics';
@@ -27,4 +28,13 @@ describe('toys', () => {
     expect(physics.moved().length).toBeGreaterThan(8);
     physics.tidy(); run(30); still(); expect(physics.moved()).toEqual([]);
   }, 30000);
+});
+
+it('nothing on a ball floats above it, because that shows when the ball rolls', () => {
+  for (const t of TOYS) {
+    const shape = toyShape(t); if (!('r' in shape)) continue;
+    const toy = buildToy(t), v = new THREE.Vector3(); let far = 0; toy.updateMatrixWorld(true);
+    toy.traverse((o) => { if (!(o instanceof THREE.Mesh)) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) far = Math.max(far, v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).length()); });
+    expect(far - shape.r, t.kind).toBeLessThan(0.025);
+  }
 });
